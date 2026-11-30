@@ -1,4 +1,3 @@
-import { passwordReset } from '../server/password-reset.js';
 import { randomBytes, randomInt } from 'node:crypto';
 import { ADMIN_EMAIL, database, digest, hashPassword, matches } from '../server/db.js';
 
@@ -48,9 +47,6 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') fail(405, 'Unsupported method.');
     const b = await bodyOf(req);
     if (!b || typeof b !== 'object') fail(400,'Invalid request.');
-    if (['reset-send','reset-verify','reset-password'].includes(b.action)) {
-      return send(200,await passwordReset(db,b,req));
-    }
     if (['register', 'login', 'admin-login'].includes(b.action)) {
       const email = field(b.email,254,'your email address').toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400,'Enter a valid email address.');

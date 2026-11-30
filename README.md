@@ -51,23 +51,4 @@ Hero photograph: https://images.unsplash.com/photo-1519501025264-65ba15a82390
 
 Run `node --test tests/permissions.test.js` for SQLite ownership and feedback predicate tests (Node 22+). For end-to-end testing, register two citizens in separate browser profiles, submit a report, change its status using an admin session, confirm the citizen sees it, submit feedback after resolution, verify the admin sees it, and test owner-only deletion.
 
-## Forgot password (email OTP)
-
-Both login roles support account recovery. The user enters a registered email, requests a six-digit code, verifies it, then chooses and confirms a new password. Codes expire after 10 minutes and allow five incorrect attempts. Resend is limited to one per minute, five requests per email per hour and 30 per IP per hour. A verified reset token expires after 10 minutes, can be consumed only once, and resetting the password revokes existing sessions. The response to Send OTP is intentionally generic to avoid revealing registered addresses.
-
-### Enable real email delivery
-
-1. Create an account at https://resend.com and create a sending API key at https://resend.com/api-keys.
-2. For real users, verify a domain you control at https://resend.com/domains and choose a sender such as `CivicFix <noreply@your-domain.com>`. For a test using only your Resend account's own email address, use `CivicFix <onboarding@resend.dev>`.
-3. Create or edit `.env.local` in the project root (keep existing Turso settings). Generate a random secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Add the following three settings, replacing the placeholders:
-
-```dotenv
-CIVICFIX_RESEND_API_KEY=re_your_key
-CIVICFIX_EMAIL_FROM="CivicFix <onboarding@resend.dev>"
-CIVICFIX_OTP_SECRET=your_generated_secret
-```
-
-4. Restart `npm run dev`. For Vercel, set these same variables in the project environment settings and redeploy. Never commit or expose the secret or API key in frontend code.
-5. Register with an email you control, log out, click Forgot password, request the OTP, check inbox/spam, verify the code, and reset the password. For admin recovery you must control the actual admin mailbox. Do not deploy using an email belonging to someone else.
-
-Existing local data lives in `.data/`; back it up and retain it when updating files. The reset table is created automatically. No new npm dependencies are needed. If email delivery fails, check the server logs and Resend dashboard; the public response deliberately does not disclose account existence or provider delivery failures. Full browser and actual email delivery tests require installed dependencies and valid email service credentials.
+Password recovery by email is not supported. Keep account passwords safe.

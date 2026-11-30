@@ -21,8 +21,7 @@ export async function database() {
     'CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires INTEGER NOT NULL)',
     "CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, owner INTEGER NOT NULL, title TEXT NOT NULL, category TEXT NOT NULL, location TEXT NOT NULL, description TEXT NOT NULL, image TEXT, status TEXT NOT NULL DEFAULT 'Pending', created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, rating INTEGER, feedback TEXT, feedbackDate TEXT)",
     'CREATE INDEX IF NOT EXISTS reports_owner ON reports(owner)',
-    'CREATE TABLE IF NOT EXISTS attempts (key TEXT PRIMARY KEY, hits INTEGER, expires INTEGER)',
-    'CREATE TABLE IF NOT EXISTS password_resets (email TEXT PRIMARY KEY, code_hash TEXT, expires INTEGER NOT NULL, issued INTEGER NOT NULL, tries INTEGER NOT NULL, reset_token TEXT)'
+    'CREATE TABLE IF NOT EXISTS attempts (key TEXT PRIMARY KEY, hits INTEGER, expires INTEGER)'
   ], 'write').catch(error => { ready = undefined; throw error; });
   await ready;
   return client;

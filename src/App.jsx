@@ -67,48 +67,7 @@ function Auth({register, staff, destination, run, busy}) {
     <Field label="Password"><input name="password" type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={register?8:1} maxLength="256" autoComplete={register?'new-password':'current-password'} aria-describedby={register?'password-rules':undefined} required/></Field>
     {register && <ul id="password-rules" className="password-rules">{rules.map(([valid,label])=><li key={label} className={valid?'met':''}>{valid?'✓':'○'} {label}</li>)}</ul>}
     <button disabled={busy}>{register?'Create account':admin?'Sign in as admin':'Sign in as citizen'}</button></form>
-    {!register && <a className="forgot-link" href={'#forgot-password/'+(admin?'admin':'citizen')}>Forgot password?</a>}
     {!admin && <a href={'#'+(register?'login':'register')+'/'+(destination.startsWith('admin')?'dashboard':destination)}>{register?'Already registered? Sign in':'New here? Create an account'}</a>}</section>;
-}
-function ForgotPassword({staff}) {
-  const [email,setEmail] = useState('');
-  const [stage,setStage] = useState('email');
-  const [otp,setOtp] = useState('');
-  const [token,setToken] = useState('');
-  const [password,setPassword] = useState('');
-  const [confirm,setConfirm] = useState('');
-  const [busy,setBusy] = useState(false);
-  const [error,setError] = useState('');
-  const [notice,setNotice] = useState('');
-  const [cooldown,setCooldown] = useState(0);
-  const rules = [[password.length>=8,'At least 8 characters'],[/[A-Z]/.test(password),'At least one capital letter'],[/[^a-zA-Z0-9\s]/.test(password),'At least one special character']];
-  useEffect(()=>{if(!cooldown)return;const timer=setTimeout(()=>setCooldown(n=>Math.max(0,n-1)),1000);return()=>clearTimeout(timer);},[cooldown]);
-  async function perform(task) {
-    setBusy(true);setError('');setNotice('');
-    try {await task();} catch(e){setError(e.message);} finally {setBusy(false);}
-  }
-  function sendCode(e) {
-    e?.preventDefault();
-    return perform(async()=>{const normalized=email.trim().toLowerCase();const result=await request({action:'reset-send',email:normalized});setEmail(normalized);setOtp('');setStage('otp');setCooldown(60);setNotice(result.message);});
-  }
-  function verify(e) {
-    e.preventDefault();return perform(async()=>{const result=await request({action:'reset-verify',email,otp});setToken(result.token);setOtp('');setStage('password');setNotice('Email verified. Create a new password.');});
-  }
-  function reset(e) {
-    e.preventDefault();return perform(async()=>{if(!rules.every(([ok])=>ok))throw Error('Password must meet all three requirements.');if(password!==confirm)throw Error('Passwords do not match.');const result=await request({action:'reset-password',email,token,password});setToken('');setPassword('');setConfirm('');setStage('done');setNotice(result.message);});
-  }
-  function editEmail(){setStage('email');setOtp('');setToken('');setPassword('');setConfirm('');setCooldown(0);setError('');setNotice('');}
-  return <section className="sheet reset-sheet"><span className="kicker">Account recovery</span><h1>{stage==='done'?'Password updated':'Forgot password?'}</h1><p>{stage==='email'?'Enter the email registered with your CivicFix account.':stage==='otp'?'Enter the six-digit code from your email.':stage==='password'?'Choose a new secure password.':'You can now sign in with your new password.'}</p>
-    {error && <p className="message error" role="alert">{error}</p>}{notice && <p className="message" role="status">{notice}</p>}
-    {stage!=='done' && <form onSubmit={stage==='email'?sendCode:stage==='otp'?verify:reset}>
-      <Field label="Email address"><input type="email" value={email} onChange={e=>setEmail(e.target.value.toLowerCase())} readOnly={stage!=='email'} autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} required/></Field>
-      {stage!=='email' && <button type="button" className="quiet" disabled={busy} onClick={editEmail}>Edit email</button>}
-      {stage==='email' && <button disabled={busy}>{busy?'Sending…':'Send OTP'}</button>}
-      {stage==='otp' && <><Field label="6-digit OTP"><input className="otp-input" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={e=>setOtp(e.target.value.replace(/[^0-9]/g,'').slice(0,6))} placeholder="000000" required/></Field><button disabled={busy||otp.length!==6}>{busy?'Verifying…':'Verify OTP'}</button><button type="button" className="quiet" disabled={busy||cooldown>0} onClick={sendCode}>{cooldown>0?`Resend OTP in ${cooldown}s`:'Resend OTP'}</button><small>Code expires in 10 minutes. Check your spam folder if needed.</small></>}
-      {stage==='password' && <><Field label="New password"><input type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} maxLength={256} required/></Field><ul className="password-rules">{rules.map(([ok,label])=><li key={label} className={ok?'met':''}>{ok?'✓':'○'} {label}</li>)}</ul><Field label="Confirm new password"><input type="password" autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} minLength={8} maxLength={256} required/></Field><button disabled={busy}>{busy?'Saving…':'Reset password'}</button></>}
-    </form>}
-    <a className={stage==='done'?'button':'forgot-link'} href={staff?'#admin-login':'#login'}>Back to sign in</a>
-  </section>;
 }
 function ReportForm({category, run, busy}) {
   const [preview, setPreview] = useState(null);
@@ -299,8 +258,7 @@ export default function App() {
   let category = '';
   try {category = decodeURIComponent(rest[0]||'');} catch { /* Unknown category. */ }
   let content;
-  if (part==='forgot-password') content=<ForgotPassword key={route} staff={rest[0]==='admin'}/>;
-  else if ((staffRoute || privateRoute || ['login','register'].includes(part)) && !state) content=<p className="sheet">{error?'Session unavailable.':'Loading your workspace…'}</p>;
+  if ((staffRoute || privateRoute || ['login','register'].includes(part)) && !state) content=<p className="sheet">{error?'Session unavailable.':'Loading your workspace…'}</p>;
   else if (staffRoute && !user?.admin) content=<Auth key={route} staff destination="admin" run={run} busy={busy}/>;
   else if ((!user && privateRoute) || (['login','register'].includes(part) && !user)) content=<Auth key={route} register={part==='register'} destination={privateRoute?route:dest} run={run} busy={busy}/>;
   else if (part==='report' && !user?.admin) content=<ReportForm category={category} run={run} busy={busy}/>;
