@@ -11,6 +11,7 @@ git clone https://github.com/viraj-panchal/CivicFix.git
 cd CivicFix
 docker compose up --build
 ```
+Link https://civic-fix-7n1h.vercel.app/ 
 
 Open http://localhost:5173. No API keys or Turso credentials are required for this local demo. The first startup creates a local SQLite database and the demo administrator. This password is for local evaluation only. To choose a different initial password, set `CIVICFIX_ADMIN_PASSWORD` in a local `.env` file before the first startup. Existing administrator passwords are not overwritten on restart.
 
