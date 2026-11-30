@@ -2,6 +2,22 @@
 
 A React neighbourhood reporting portal with a Node API. The same API uses a local SQLite file during development and a shared Turso database on Vercel.
 
+## Run with Docker (fresh clone)
+
+Install Docker Desktop (Windows/macOS) or Docker Engine with the Compose plugin (Linux). Start Docker, then run:
+
+```sh
+git clone https://github.com/viraj-panchal/CivicFix.git
+cd CivicFix
+docker compose up --build
+```
+
+Open http://localhost:5173. No API keys or Turso credentials are required for this local demo. The first startup creates a local SQLite database and the demo administrator (`civicfix@gmail.com`, password `admin@1234`). This password is for local evaluation only. To choose a different initial password, set `CIVICFIX_ADMIN_PASSWORD` in a local `.env` file before the first startup. Existing administrator passwords are not overwritten on restart.
+
+The app listens on localhost only; the container runs the Vite development server with the existing Node API. A named volume, `civicfix-data`, persists accounts, complaints, and feedback. Use `docker compose down` to stop the app without deleting records. Do not use `docker compose down -v` unless you intentionally want to erase the local demo database. Docker does not connect to or modify the live Turso database. For production hosting use the Vercel instructions below.
+
+To verify the fresh-clone setup, register a citizen, submit a complaint, sign in as admin in a separate browser profile, update the status, submit feedback as the citizen, and restart the container to verify persistence.
+
 ## Run locally
 
 Install Node.js 22.12 or later, open this folder in a terminal, then run:

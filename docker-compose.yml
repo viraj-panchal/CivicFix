@@ -1,0 +1,11 @@
+services:
+  civicfix:
+    build: .
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      CIVICFIX_ADMIN_PASSWORD: "${CIVICFIX_ADMIN_PASSWORD:-admin@1234}"
+    volumes:
+      - civicfix-data:/app/.data
+volumes:
+  civicfix-data:
